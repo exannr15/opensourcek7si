@@ -27,3 +27,118 @@ Pastikan lingkungan pengembangan Anda telah memenuhi kebutuhan berikut:
 | PHP | 8.x |
 | Git | Versi terbaru yang stabil |
 | Postman / cURL | Untuk menguji endpoint API |
+
+## Instalasi
+
+Ikuti langkah berikut untuk menjalankan proyek di lingkungan lokal.
+
+1. **Clone repositori**
+
+   ```bash
+   git clone https://github.com/exannr15/opensourcek7si.git
+   ```
+
+2. **Masuk ke direktori proyek**
+
+   ```bash
+   cd opensourcek7si
+   ```
+
+3. **Pastikan PHP 8.x terpasang**
+
+   ```bash
+   php -v
+   ```
+
+4. **Jalankan server pengembangan bawaan PHP**
+
+   ```bash
+   php -S localhost:8000
+   ```
+
+5. **Akses API**
+
+   Server akan berjalan di `http://localhost:8000`. Endpoint registrasi tersedia di:
+
+   ```text
+   http://localhost:8000/api/register.php
+   ```
+
+## Spesifikasi Endpoint API
+
+### Registrasi Pengguna
+
+| Atribut | Nilai |
+| --- | --- |
+| URL | `/api/register.php` |
+| Method | `POST` |
+| Content-Type | `application/json` |
+| Authorization | `Bearer secret-token-123` |
+
+#### Headers
+
+```http
+Content-Type: application/json
+Authorization: Bearer secret-token-123
+```
+
+#### Request Body (JSON)
+
+```json
+{
+  "username": "exannr15",
+  "email": "exan@example.com",
+  "password": "password123"
+}
+```
+
+#### Contoh Respons
+
+**201 Created — Registrasi berhasil**
+
+```json
+{
+  "status": true,
+  "message": "Registrasi pengguna berhasil diproses ",
+  "data": {
+    "username": "exannr15",
+    "email": "exan@example.com"
+  }
+}
+```
+
+**400 Bad Request — Data tidak lengkap**
+
+```json
+{
+  "status": false,
+  "message": "Username, email, dan password wajib diisi"
+}
+```
+
+**400 Bad Request — Password kurang dari 8 karakter**
+
+```json
+{
+  "status": false,
+  "message": "Password minimal 8 karakter"
+}
+```
+
+**401 Unauthorized — Token tidak valid atau tidak disertakan**
+
+```json
+{
+  "status": false,
+  "message": "Invalid or missing token"
+}
+```
+
+**405 Method Not Allowed — Metode selain POST**
+
+```json
+{
+  "status": false,
+  "message": "Method not allowed"
+}
+```
