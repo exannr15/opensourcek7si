@@ -1,0 +1,190 @@
+{
+  "info": {
+    "name": "API Register QA",
+    "_postman_id": "b7f2d5b1-5f6a-4f8e-9d2b-3d8f1c2a4b6e",
+    "description": "Postman Collection v2.1 untuk pengujian endpoint POST /api/register.php sesuai skenario QA.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 - Metode HTTP Salah (GET, ekspektasi 405)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/api/register.php",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "register.php"
+          ]
+        },
+        "description": "Mengirim request dengan metode GET tanpa header dan body. Ekspektasi: 405 Method Not Allowed."
+      },
+      "response": []
+    },
+    {
+      "name": "2 - Token Salah / Tidak Ada (ekspektasi 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"faza\",\n  \"email\": \"faza@test.com\",\n  \"password\": \"password123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/register.php",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "register.php"
+          ]
+        },
+        "description": "Mengirim request POST dengan Content-Type: application/json tanpa header Authorization. Ekspektasi: 401 Unauthorized."
+      },
+      "response": []
+    },
+    {
+      "name": "3 - Data Wajib Kosong (ekspektasi 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer secret-token-123",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"\",\n  \"email\": \"\",\n  \"password\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/register.php",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "register.php"
+          ]
+        },
+        "description": "Mengirim request POST dengan token valid tetapi username, email, dan password kosong. Ekspektasi: 400 Bad Request."
+      },
+      "response": []
+    },
+    {
+      "name": "4 - Password < 8 Karakter (ekspektasi 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer secret-token-123",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"faza\",\n  \"email\": \"faza@test.com\",\n  \"password\": \"1234567\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/register.php",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "register.php"
+          ]
+        },
+        "description": "Mengirim request POST dengan token valid tetapi password kurang dari 8 karakter. Ekspektasi: 400 Bad Request."
+      },
+      "response": []
+    },
+    {
+      "name": "5 - Registrasi Valid (ekspektasi 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer secret-token-123",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"faza\",\n  \"email\": \"faza@test.com\",\n  \"password\": \"password123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/register.php",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "register.php"
+          ]
+        },
+        "description": "Mengirim request POST dengan data valid dan token benar. Ekspektasi: 201 Created."
+      },
+      "response": []
+    }
+  ]
+}
