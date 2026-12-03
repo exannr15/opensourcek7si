@@ -147,3 +147,11 @@
   }
 }
 ```
+
+## Kesimpulan Verifikasi QA
+
+Berdasarkan hasil eksekusi 5 skenario uji pada endpoint `POST http://localhost:8000/api/register.php`, seluruh respons aktual sesuai dengan ekspektasi status code dan pesan yang ditetapkan. Endpoint dinyatakan **LULUS** verifikasi fungsional untuk skenario: penolakan metode selain POST, validasi token Authorization, validasi field wajib, validasi panjang password minimal 8 karakter, dan registrasi sukses dengan data valid.
+
+## Referensi Bukti
+
+- Dokumentasi screenshot/bukti pengujian: [Issue #2 - exannr15/opensourcek7si](https://github.com/exannr15/opensourcek7si/issues/2)
