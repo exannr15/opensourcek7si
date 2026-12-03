@@ -18,3 +18,132 @@
 | 3 | Input wajib kosong | `POST` dengan `username`, `email`, `password` kosong | `400 Bad Request` | Pass |
 | 4 | Password kurang dari 8 karakter | `POST` dengan `password` = `1234567` | `400 Bad Request` | Pass |
 | 5 | Registrasi sukses | `POST` dengan data valid dan token benar | `201 Created` | Pass |
+
+## Detail Skenario Pengujian
+
+### 1. Metode HTTP Salah (GET, ekspektasi 405)
+
+- **Method**: `GET`
+- **URL**: `http://localhost:8000/api/register.php`
+- **Header**: -
+- **Body**: -
+- **Status Aktual**: `405 Method Not Allowed`
+- **Respons Aktual**:
+
+```json
+{
+  "status": false,
+  "message": "Method not allowed"
+}
+```
+
+### 2. Token Tidak Ada (ekspektasi 401)
+
+- **Method**: `POST`
+- **URL**: `http://localhost:8000/api/register.php`
+- **Header**:
+  - `Content-Type: application/json`
+- **Body**:
+
+```json
+{
+  "username": "faza",
+  "email": "faza@test.com",
+  "password": "password123"
+}
+```
+
+- **Status Aktual**: `401 Unauthorized`
+- **Respons Aktual**:
+
+```json
+{
+  "status": false,
+  "message": "Invalid or missing token"
+}
+```
+
+### 3. Data Wajib Kosong (ekspektasi 400)
+
+- **Method**: `POST`
+- **URL**: `http://localhost:8000/api/register.php`
+- **Header**:
+  - `Content-Type: application/json`
+  - `Authorization: Bearer secret-token-123`
+- **Body**:
+
+```json
+{
+  "username": "",
+  "email": "",
+  "password": ""
+}
+```
+
+- **Status Aktual**: `400 Bad Request`
+- **Respons Aktual**:
+
+```json
+{
+  "status": false,
+  "message": "Username, email, dan password wajib diisi"
+}
+```
+
+### 4. Password Kurang dari 8 Karakter (ekspektasi 400)
+
+- **Method**: `POST`
+- **URL**: `http://localhost:8000/api/register.php`
+- **Header**:
+  - `Content-Type: application/json`
+  - `Authorization: Bearer secret-token-123`
+- **Body**:
+
+```json
+{
+  "username": "faza",
+  "email": "faza@test.com",
+  "password": "1234567"
+}
+```
+
+- **Status Aktual**: `400 Bad Request`
+- **Respons Aktual**:
+
+```json
+{
+  "status": false,
+  "message": "Password minimal 8 karakter"
+}
+```
+
+### 5. Registrasi Valid (ekspektasi 201)
+
+- **Method**: `POST`
+- **URL**: `http://localhost:8000/api/register.php`
+- **Header**:
+  - `Content-Type: application/json`
+  - `Authorization: Bearer secret-token-123`
+- **Body**:
+
+```json
+{
+  "username": "faza",
+  "email": "faza@test.com",
+  "password": "password123"
+}
+```
+
+- **Status Aktual**: `201 Created`
+- **Respons Aktual**:
+
+```json
+{
+  "status": true,
+  "message": "Registrasi pengguna berhasil diproses ",
+  "data": {
+    "username": "faza",
+    "email": "faza@test.com"
+  }
+}
+```
