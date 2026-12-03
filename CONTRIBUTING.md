@@ -234,3 +234,148 @@ Closes #12
 - [ ] Dokumentasi diperbarui
 - [ ] Tidak ada rahasia atau kode debug yang ikut ter-commit
 ```
+
+## Code Review
+
+Setiap perubahan harus melalui code review sebelum di-merge ke `main`.
+
+### Tanggung Jawab Author
+
+- Pastikan PR sudah siap direview: deskripsi lengkap, perubahan fokus, dan
+  pengujian lokal sudah dilakukan.
+- Balas setiap komentar reviewer, baik dengan penjelasan maupun perbaikan kode.
+- Tandai percakapan sebagai *resolved* hanya setelah masalahnya benar-benar
+  ditangani.
+- Push commit perbaikan ke branch yang sama. Hindari *force push* setelah review
+  dimulai tanpa berdiskusi dengan reviewer.
+- Minta review ulang setelah semua komentar ditangani.
+
+### Tanggung Jawab Reviewer
+
+- Periksa **kebenaran logika**, penanganan kasus tepi, dan kesesuaian dengan
+  kebutuhan pada issue.
+- Periksa **keamanan**: validasi input, pengecekan token `Authorization`, dan
+  pastikan tidak ada data sensitif yang bocor pada respons atau log.
+- Periksa **konsistensi** dengan gaya kode dan struktur proyek yang sudah ada.
+- Periksa **keterbacaan**: penamaan variabel, pemisahan fungsi, dan komentar yang
+  membantu.
+- Pastikan **dokumentasi** diperbarui bila perilaku endpoint berubah.
+- Berikan komentar yang spesifik dan konstruktif. Bedakan temuan yang bersifat
+  wajib diperbaiki dari saran kecil dengan memberi prefiks `nit:`.
+- Jangan menyetujui PR yang masih memiliki masalah keamanan atau bug yang belum
+  terselesaikan.
+
+### Kriteria Merge ke main
+
+Sebuah Pull Request hanya boleh di-merge apabila:
+
+1. Mendapatkan minimal **satu persetujuan (approval)** dari maintainer.
+2. Semua percakapan review sudah *resolved*.
+3. **Checklist pengujian lokal** di bawah terpenuhi dan hasilnya dilampirkan pada
+   deskripsi PR.
+4. Branch sudah sinkron dengan `main` dan tidak memiliki konflik.
+5. Tidak ada rahasia, kredensial, atau kode debug yang ikut ter-commit.
+6. Dokumentasi terkait sudah diperbarui.
+7. Pipeline CI (jika tersedia) berstatus hijau.
+
+## Code of Conduct
+
+Kami ingin ruang kolaborasi yang terbuka, aman, dan saling menghormati. Dengan
+berkontribusi, Anda setuju untuk:
+
+- Menghormati semua kontributor tanpa memandang latar belakang, pengalaman, atau
+  identitas.
+- Mengkritik **kode**, bukan pribadi orangnya.
+- Menerima masukan dan memberikan feedback yang membangun.
+- Tidak melakukan pelecehan, ujaran kebencian, spam, doxxing, atau serangan
+  pribadi.
+- Menjaga diskusi tetap relevan dengan proyek.
+
+Standar ini berlaku di seluruh ruang proyek: issue, Pull Request, diskusi, dan
+komunikasi lain yang terkait. Pelanggaran dapat dilaporkan secara privat kepada
+maintainer dan akan ditindaklanjuti, termasuk penghapusan komentar hingga
+pemblokiran kontributor.
+
+## Pengujian Lokal Sebelum Pull Request
+
+Lakukan pengujian berikut sebelum membuka atau meminta review Pull Request.
+Lampirkan ringkasan hasilnya pada deskripsi PR.
+
+### 1. Cek Sintaks PHP
+
+```bash
+php -l api/register.php
+```
+
+Pastikan keluaran berupa `No syntax errors detected in api/register.php`.
+
+### 2. Jalankan Server Lokal
+
+```bash
+php -S localhost:8000
+```
+
+Server akan melayani endpoint di `http://localhost:8000/api/register.php`.
+
+> Di Windows PowerShell, gunakan `curl.exe` agar perintah tidak dialihkan ke alias
+> `Invoke-WebRequest`.
+
+### 3. Uji Skenario Endpoint
+
+Jalankan skenario berikut dan pastikan kode status serta pesan sesuai dengan
+dokumentasi di [README.md](README.md).
+
+**a. Metode selain POST harus ditolak (405)**
+
+```bash
+curl.exe -i http://localhost:8000/api/register.php
+```
+
+**b. Tanpa token harus ditolak (401)**
+
+```bash
+curl.exe -i -X POST http://localhost:8000/api/register.php -H "Content-Type: application/json" -d "{\"username\":\"budi\",\"email\":\"budi@example.com\",\"password\":\"password123\"}"
+```
+
+**c. Field wajib kosong harus ditolak (400)**
+
+```bash
+curl.exe -i -X POST http://localhost:8000/api/register.php -H "Content-Type: application/json" -H "Authorization: Bearer secret-token-123" -d "{\"username\":\"\",\"email\":\"\",\"password\":\"\"}"
+```
+
+**d. Password kurang dari 8 karakter harus ditolak (400)**
+
+```bash
+curl.exe -i -X POST http://localhost:8000/api/register.php -H "Content-Type: application/json" -H "Authorization: Bearer secret-token-123" -d "{\"username\":\"budi\",\"email\":\"budi@example.com\",\"password\":\"pendek\"}"
+```
+
+**e. Request valid harus berhasil (201)**
+
+```bash
+curl.exe -i -X POST http://localhost:8000/api/register.php -H "Content-Type: application/json" -H "Authorization: Bearer secret-token-123" -d "{\"username\":\"budi\",\"email\":\"budi@example.com\",\"password\":\"password123\"}"
+```
+
+Ringkasan hasil yang diharapkan:
+
+| Skenario                     | Status yang Diharapkan |
+| ---------------------------- | ---------------------- |
+| Metode GET                   | `405 Method Not Allowed` |
+| Tanpa header Authorization   | `401 Unauthorized`     |
+| Field wajib kosong           | `400 Bad Request`      |
+| Password kurang dari 8 karakter | `400 Bad Request`   |
+| Request valid                | `201 Created`          |
+
+### 4. Checklist Sebelum Pull Request
+
+- [ ] `php -l` tidak menemukan kesalahan sintaks.
+- [ ] Seluruh skenario pengujian di atas memberikan hasil yang diharapkan.
+- [ ] Tidak ada `var_dump`, `print_r`, atau kode debug lain yang tertinggal.
+- [ ] Tidak ada token, kredensial, atau data pribadi yang ikut ter-commit.
+- [ ] Dokumentasi (`README.md` atau `CONTRIBUTING.md`) diperbarui bila perlu.
+- [ ] Pesan commit mengikuti Conventional Commits.
+- [ ] Branch sudah sinkron dengan `main` dan tidak ada konflik.
+- [ ] Issue terkait sudah ditautkan pada deskripsi PR.
+
+Pull Request yang belum memenuhi checklist dan kriteria merge di atas akan
+ditunda hingga diperbaiki. Terima kasih atas kontribusi Anda!
+
