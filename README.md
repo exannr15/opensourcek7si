@@ -142,3 +142,38 @@ Authorization: Bearer secret-token-123
   "message": "Method not allowed"
 }
 ```
+
+## Skenario Pengujian QA
+
+Gunakan skenario berikut untuk memverifikasi bahwa endpoint berjalan sesuai spesifikasi.
+
+| No | Skenario | Input | Ekspektasi |
+| --- | --- | --- | --- |
+| 1 | Registrasi dengan data valid | Body JSON lengkap dan token benar | `201 Created` dengan data pengguna |
+| 2 | Body tidak lengkap | Salah satu field dikosongkan | `400 Bad Request` — data wajib diisi |
+| 3 | Password terlalu pendek | Password kurang dari 8 karakter | `400 Bad Request` — password minimal 8 karakter |
+| 4 | Token tidak disertakan | Header `Authorization` kosong | `401 Unauthorized` |
+| 5 | Token tidak valid | `Authorization: Bearer token-salah` | `401 Unauthorized` |
+| 6 | Metode tidak didukung | `GET /api/register.php` | `405 Method Not Allowed` |
+
+Contoh pengujian cepat dengan cURL:
+
+```bash
+curl -X POST http://localhost:8000/api/register.php \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer secret-token-123" \
+  -d '{"username":"exannr15","email":"exan@example.com","password":"password123"}'
+```
+
+## Lisensi
+
+Proyek ini dilisensikan di bawah **MIT License**. Anda bebas menggunakan, menyalin, memodifikasi, menggabungkan, menerbitkan, mendistribusikan, mensublisensikan, dan/atau menjual salinan perangkat lunak ini dengan tetap menyertakan pemberitahuan hak cipta dan lisensi. Lihat berkas [LICENSE](LICENSE) untuk teks lisensi lengkap.
+
+## Kredit Tim Pengembang
+
+Dikembangkan oleh **Kelompok 8 — Sistem Informasi UINSI Samarinda**:
+
+- Exan Nabil Rifa'i
+- Al Fathir Faza Kesumo
+- Reyhan Samudra Wahid
+- Cikal Fachri Amanta
